@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyDreamGame Engine Quiz — 自作エンジン習得ツール</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="brand" id="btn-home-logo" type="button" title="ホームに戻る">
+          <span class="brand-badge">DX12</span>
+          <div class="brand-text">
+            <span class="brand-title">MyDreamGame Engine Quiz</span>
+            <span class="brand-sub">自作エンジン 実装定着トレーナー</span>
+          </div>
+        </button>
+
+        <nav class="nav-tabs" aria-label="メインメニュー">
+          <button class="nav-tab is-active" data-view="home" type="button">ホーム / Unit一覧</button>
+          <button class="nav-tab" data-view="guide" type="button">📖 学習・面接ガイド</button>
+          <button class="nav-tab" data-view="catalog" type="button">問題一覧・検索</button>
+          <button class="nav-tab" data-view="stats" type="button">学習統計・データ</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="hud-pill hud-streak" title="連続学習日数（ストリーク）">
+            <span>🔥</span>
+            <span id="header-streak">0日</span>
+          </div>
+          <div class="hud-pill hud-xp" title="累計獲得XP">
+            <span>⚡</span>
+            <span id="header-xp">0 XP</span>
+          </div>
+          <button class="icon-btn" id="btn-sound-toggle" type="button" title="効果音 ON/OFF">
+            <span id="sound-icon">🔊</span>
+          </button>
+          <button class="icon-btn" id="btn-theme-toggle" type="button" title="ライト/ダークテーマ切替">
+            <span id="theme-icon">☀️</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- ======================== ホーム画面 ======================== -->
+      <section id="view-home" class="view is-active">
+        <!-- サマリーバナー -->
+        <div class="hero-card">
+          <div class="hero-main">
+            <div class="hero-eyebrow">INTERVIEW &amp; ARCHITECTURE TRAINER</div>
+            <h1 class="hero-title">自分のエンジンを「仕組み」と「理由」で語れるようになる。</h1>
+            <p class="hero-desc">
+              ただの単語暗記ではなく、<strong>「なぜこの設計にしたのか」「どう動いているのか」「企業の技術面接でどう答えればいいか」</strong>を
+              Unit別の図解ガイドと厳選64問のクイズで体系的に身につけます。
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-lg" id="btn-start-smart" type="button">
+                ⚡ おすすめ10問を始める
+                <span class="btn-sub">未出題・苦手問題を優先</span>
+              </button>
+              <button class="btn btn-secondary btn-lg" id="btn-start-random" type="button">
+                🎲 総合ランダム10問
+              </button>
+              <button class="btn btn-warning btn-lg" id="btn-start-review" type="button">
+                🔁 苦手・ブックマーク復習
+                <span class="btn-sub" id="review-count-label">0問</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-box">
+              <span class="stat-label">収録問題数</span>
+              <span class="stat-value" id="stat-total-questions">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">学習済み</span>
+              <span class="stat-value" id="stat-mastered">0%</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">通算正答率</span>
+              <span class="stat-value" id="stat-accuracy">-</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">ブックマーク</span>
+              <span class="stat-value" id="stat-bookmarks">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 出題オプション -->
+        <div class="options-bar">
+          <div class="option-group">
+            <span class="option-label">問題数:</span>
+            <div class="segmented" id="count-selector">
+              <button type="button" class="seg-btn" data-count="5">5問</button>
+              <button type="button" class="seg-btn is-active" data-count="10">10問</button>
+              <button type="button" class="seg-btn" data-count="20">20問</button>
+              <button type="button" class="seg-btn" data-count="999">全問</button>
+            </div>
+          </div>
+          <div class="option-group">
+            <span class="option-label">難易度:</span>
+            <div class="segmented" id="difficulty-selector">
+              <button type="button" class="seg-btn is-active" data-difficulty="all">すべて</button>
+              <button type="button" class="seg-btn" data-difficulty="basic">入門</button>
+              <button type="button" class="seg-btn" data-difficulty="practical">実践</button>
+              <button type="button" class="seg-btn" data-difficulty="advanced">応用・設計</button>
+            </div>
+          </div>
+          <div class="option-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="chk-shuffle-choices" checked />
+              <span>選択肢をシャッフル</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- カテゴリ別セクション -->
+        <div class="section-header">
+          <h2>Unit別 ステップ学習ロードマップ</h2>
+          <span class="section-hint">まずは各Unitの「📖 1分図解」を読んで全体像をつかんでからクイズを解くのがおすすめです</span>
+        </div>
+        <div class="category-grid" id="category-grid"></div>
+      </section>
+
+      <!-- ======================== クイズ画面 ======================== -->
+      <section id="view-quiz" class="view">
+        <div class="quiz-header">
+          <div class="quiz-meta-left">
+            <button class="btn btn-ghost btn-sm" id="btn-quit-quiz" type="button">← 中断して戻る</button>
+            <span class="quiz-mode-pill" id="quiz-mode-pill">総合ランダム</span>
+          </div>
+          <div class="quiz-progress-info">
+            <span class="combo-badge" id="quiz-combo-badge" hidden>🔥 0連続</span>
+            <span class="xp-live-pill" id="quiz-xp-live">⚡ +0 XP</span>
+            <span id="quiz-progress-text">1 / 10</span>
+            <span class="quiz-score-live" id="quiz-score-live">正解: 0</span>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="quiz-progress-bar"></div>
+        </div>
+
+        <article class="quiz-card">
+          <div class="quiz-card-top">
+            <div class="quiz-badges">
+              <span class="badge badge-cat" id="q-category">Category</span>
+              <span class="badge badge-diff" id="q-difficulty">入門</span>
+              <span class="badge badge-type" id="q-type">逆引き</span>
+            </div>
+            <button class="bookmark-btn" id="btn-bookmark" type="button" title="ブックマーク (Bキー)">
+              <span id="bookmark-icon">☆</span> ブックマーク
+            </button>
+          </div>
+
+          <h2 class="quiz-question" id="q-question">問題文がここに表示されます</h2>
+
+          <div class="code-block-wrap" id="q-code-wrap" hidden>
+            <div class="code-block-header">
+              <span>C++ / Engine Snippet</span>
+            </div>
+            <pre class="code-block"><code id="q-code"></code></pre>
+          </div>
+
+          <div class="hint-area" id="q-hint-area" hidden>
+            <button class="btn btn-secondary btn-sm hint-toggle-btn" id="btn-toggle-hint" type="button">
+              💡 コードヒントを見る（実際のC++実装） <span class="kbd-hint">(H)</span>
+            </button>
+            <div class="code-block-wrap hint-code-wrap" id="q-hint-wrap" hidden>
+              <div class="code-block-header">
+                <span>💡 ヒント用ソースコード: <strong id="q-hint-file"></strong></span>
+              </div>
+              <pre class="code-block"><code id="q-hint-code"></code></pre>
+            </div>
+          </div>
+
+          <div class="choices-list" id="q-choices"></div>
+
+          <!-- 解説エリア -->
+          <div class="explanation-box" id="q-explanation-box" hidden>
+            <div class="mascot-feedback">
+              <div class="mascot-avatar" id="q-mascot"></div>
+              <div class="mascot-bubble">
+                <div class="explanation-header" id="q-result-banner"></div>
+                <div class="mascot-comment" id="q-reaction-bubble"></div>
+              </div>
+            </div>
+            <div class="exp-blocks">
+              <div class="exp-block is-summary">
+                <div class="exp-block-label">💡 ひとことで言うと</div>
+                <p class="exp-block-body" id="q-exp-summary"></p>
+              </div>
+              <div class="exp-block is-detail">
+                <div class="exp-block-label">⚙️ なぜそうしてるの？（仕組みと理由）</div>
+                <p class="exp-block-body" id="q-exp-detail"></p>
+              </div>
+              <div class="code-block-wrap" id="q-exp-code-wrap" hidden>
+                <div class="code-block-header">
+                  <span>💻 実際の使い方・コード例</span>
+                </div>
+                <pre class="code-block"><code id="q-exp-code"></code></pre>
+              </div>
+              <div class="exp-block is-interview">
+                <div class="exp-block-head">
+                  <span class="exp-block-label">🎤 企業面接での答え方例</span>
+                  <button class="btn btn-ghost btn-sm" id="btn-copy-interview" type="button">📋 コピー</button>
+                </div>
+                <p class="exp-block-body is-quote" id="q-exp-interview"></p>
+              </div>
+            </div>
+            <div class="refs-wrap" id="q-refs-wrap">
+              <span class="refs-title">📁 参照ソースコード:</span>
+              <div class="refs-list" id="q-refs-list"></div>
+            </div>
+            <div class="explanation-actions">
+              <button class="btn btn-primary btn-lg" id="btn-next-question" type="button">
+                次の問題へ → <span class="kbd-hint">(Enter)</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <div class="shortcut-bar">
+          <span>ショートカット: <kbd>1</kbd>〜<kbd>4</kbd> 回答選択</span>
+          <span><kbd>H</kbd> コードヒント</span>
+          <span><kbd>Enter</kbd> / <kbd>Space</kbd> 次の問題</span>
+          <span><kbd>B</kbd> ブックマーク</span>
+        </div>
+      </section>
+
+      <!-- ======================== 結果画面 ======================== -->
+      <section id="view-result" class="view">
+        <div class="result-card">
+          <div class="result-top">
+            <div class="result-score-ring">
+              <div class="result-score-num" id="res-score">0 / 10</div>
+              <div class="result-score-pct" id="res-pct">0%</div>
+            </div>
+            <div class="result-summary">
+              <div class="hero-eyebrow" id="res-mode-name">RESULT</div>
+              <h2 class="result-title" id="res-title">お疲れさまでした！</h2>
+              <p class="result-message" id="res-message"></p>
+              <div class="result-badges" id="res-badges">
+                <span class="res-badge is-xp" id="res-xp-earned">⚡ +0 XP</span>
+                <span class="res-badge is-combo" id="res-max-combo">🔥 最大 0連続</span>
+                <span class="res-badge is-level" id="res-level-badge">🎖️ Lv.1</span>
+              </div>
+              <div class="result-actions">
+                <button class="btn btn-warning" id="btn-retry-wrong" type="button" hidden>
+                  🔁 間違えた問題だけ再挑戦 (<span id="res-wrong-count">0</span>問)
+                </button>
+                <button class="btn btn-primary" id="btn-retry-same" type="button">
+                  🔄 同じモードでもう一度
+                </button>
+                <button class="btn btn-secondary" id="btn-result-home" type="button">
+                  🏠 ホームへ戻る
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-review-header">
+            <h3>今回の問題振り返り</h3>
+          </div>
+          <div class="result-list" id="res-list"></div>
+        </div>
+      </section>
+
+      <!-- ======================== 学習・面接ガイド画面 ======================== -->
+      <section id="view-guide" class="view">
+        <div class="guide-hero">
+          <h2>📖 自作エンジン 全体図解＆面接対策ガイド</h2>
+          <p>
+            企業の面接で「自作エンジンについて教えてください」「どんな工夫をしましたか？」と聞かれたときにそのまま使える要点まとめです。
+            Unit 1 から順に目を通すと、エンジンの全体像が 1 本の線で繋がります。
+          </p>
+        </div>
+        <div class="guide-list" id="guide-list"></div>
+      </section>
+
+      <!-- ======================== 問題一覧・検索画面 ======================== -->
+      <section id="view-catalog" class="view">
+        <div class="catalog-toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="search" id="catalog-search" placeholder="クラス名・メソッド名・キーワード・ファイル名で検索 (例: SceneManager, AddComponent, USE_IMGUI)" />
+          </div>
+          <select id="catalog-cat-filter" class="select-input">
+            <option value="all">全カテゴリ</option>
+          </select>
+          <select id="catalog-diff-filter" class="select-input">
+            <option value="all">全難易度</option>
+            <option value="basic">入門</option>
+            <option value="practical">実践</option>
+            <option value="advanced">応用・設計</option>
+          </select>
+          <select id="catalog-status-filter" class="select-input">
+            <option value="all">すべて</option>
+            <option value="bookmarked">ブックマークのみ</option>
+            <option value="wrong">間違いあり</option>
+            <option value="unseen">未解答</option>
+          </select>
+        </div>
+
+        <div class="catalog-meta">
+          <span id="catalog-count-info">0件表示</span>
+          <button class="btn btn-secondary btn-sm" id="btn-start-filtered" type="button">
+            ▶ 絞り込んだ問題でクイズを始める
+          </button>
+        </div>
+
+        <div class="catalog-list" id="catalog-list"></div>
+      </section>
+
+      <!-- ======================== 学習統計・データ管理画面 ======================== -->
+      <section id="view-stats" class="view">
+        <div class="stats-grid">
+          <div class="panel">
+            <h3>カテゴリ別 習得状況</h3>
+            <div id="stats-category-bars" class="category-bars"></div>
+          </div>
+
+          <div class="panel">
+            <h3>よく間違える問題（Top 10）</h3>
+            <div id="stats-weak-list" class="weak-list"></div>
+          </div>
+        </div>
+
+        <div class="panel data-mgmt-panel">
+          <h3>ローカル学習データの管理</h3>
+          <p class="panel-desc">
+            回答履歴・正答数・ブックマークはブラウザの <code>localStorage</code> に自動保存されています。
+            バックアップや別ブラウザへの移行にはエクスポート/インポートをご利用ください。
+          </p>
+          <div class="data-actions">
+            <button class="btn btn-secondary" id="btn-export-progress" type="button">📤 学習履歴をJSONで保存</button>
+            <label class="btn btn-secondary file-btn">
+              📥 学習履歴JSONを読み込む
+              <input type="file" id="input-import-progress" accept=".json,application/json" hidden />
+            </label>
+            <button class="btn btn-danger" id="btn-reset-progress" type="button">🗑️ 学習履歴をすべてリセット</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Unit 1分ガイドモーダル -->
+  <div id="guide-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-guide-title">
+      <div class="modal-header">
+        <h3 id="modal-guide-title">Unit ガイド</h3>
+        <button class="icon-btn" id="btn-close-guide" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body" id="modal-guide-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-close-guide-foot" type="button">閉じる</button>
+        <button class="btn btn-primary" id="btn-start-from-guide" type="button">▶ 理解できたのでこのUnitを解く</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 紙吹雪エフェクト -->
+  <canvas id="confetti-canvas" class="confetti-canvas" hidden></canvas>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="data/quizzes.js"></script>
+  <script src="sound.js"></script>
+  <script src="effects.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
